@@ -22,7 +22,7 @@ jobs:
         include:
           - runner: macos-15
             arch: arm64
-          - runner: macos-15-intel
+          - runner: macos-26-intel
             arch: x86_64
     env:
       ARCH: ${{ matrix.arch }}
@@ -50,14 +50,26 @@ jobs:
             --osx-bundle-identifier com.github.youlai-code.unity-download \
             --add-data 'LICENSE:.' --runtime-hook "$RUNNER_TEMP/ca_bundle.py" \
             --collect-data certifi unity_downloader_gui.py
-      - name: Sign locally and verify the packaged application
+      - name: Sign locally and check architecture
         run: |
           app="dist/UnityDownloader.app"
-          codesign --force --deep --sign - "$app"
-          codesign --verify --deep --strict "$app"
+          trap 'echo "::error::Signing failed at line $LINENO. $(tail -c 500 sign.log | tr "\n" " ")"' ERR
+          codesign --force --deep --sign - "$app" 2>sign.log
+          codesign --verify --deep --strict "$app" 2>sign.log
           exe="$app/Contents/MacOS/UnityDownloader"
           lipo -verify_arch "$ARCH" "$exe"
-          "$exe" --selftest
+      - name: Run the bundled self-test
+        run: |
+          exe="dist/UnityDownloader.app/Contents/MacOS/UnityDownloader"
+          if ! "$exe" --selftest >test.log 2>&1; then
+            tail -n 30 test.log
+            echo "::error::Self-test failed. $(tail -c 1000 test.log | tr '\n' ' ')"
+            exit 1
+          fi
+          cat test.log
+      - name: Archive and test the ZIP
+        run: |
+          app="dist/UnityDownloader.app"
           ditto -c -k --sequesterRsrc --keepParent "$app" "$ZIP"
           unzip -tq "$ZIP"
           shasum -a 256 "$ZIP" | tee -a "$GITHUB_STEP_SUMMARY"
