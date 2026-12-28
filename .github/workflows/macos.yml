@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             arch: arm64
           - runner: macos-26-intel
             arch: x86_64
@@ -53,11 +53,13 @@ jobs:
       - name: Sign locally and check architecture
         run: |
           app="dist/UnityDownloader.app"
-          trap 'echo "::error::Signing failed at line $LINENO. $(tail -c 500 sign.log | tr "\n" " ")"' ERR
+          trap 'echo "::error::Bundle verification failed at line $LINENO. $(tail -c 500 sign.log | tr "\n" " ")"' ERR
           codesign --force --deep --sign - "$app" 2>sign.log
           codesign --verify --deep --strict "$app" 2>sign.log
           exe="$app/Contents/MacOS/UnityDownloader"
-          lipo -verify_arch "$ARCH" "$exe"
+          actual=$(lipo -archs "$exe")
+          echo "Expected $ARCH, found $actual"
+          test "$actual" = "$ARCH"
       - name: Run the bundled self-test
         run: |
           exe="dist/UnityDownloader.app/Contents/MacOS/UnityDownloader"
