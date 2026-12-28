@@ -1,0 +1,68 @@
+name: Build macOS apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/macos.yml"
+      - "unity_downloader*.py"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    env:
+      ARCH: ${{ matrix.arch }}
+      ZIP: UnityDownloader-macOS-${{ matrix.arch }}.zip
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Package the desktop app
+        run: |
+          test "$(uname -m)" = "$ARCH"
+          python -m pip install pyinstaller==6.22.3 certifi
+          python -c "import tkinter; print(tkinter.TkVersion)"
+          # The Python installation's certificate path is absent on end users' Macs.
+          cat > "$RUNNER_TEMP/ca_bundle.py" <<'PY'
+          import os
+          import certifi
+          os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+          PY
+          python -m PyInstaller --windowed --onedir --noupx \
+            --name UnityDownloader --target-arch "$ARCH" \
+            --osx-bundle-identifier com.github.youlai-code.unity-download \
+            --add-data 'LICENSE:.' --runtime-hook "$RUNNER_TEMP/ca_bundle.py" \
+            --collect-data certifi unity_downloader_gui.py
+      - name: Sign locally and verify the packaged application
+        run: |
+          app="dist/UnityDownloader.app"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          exe="$app/Contents/MacOS/UnityDownloader"
+          lipo -verify_arch "$ARCH" "$exe"
+          "$exe" --selftest
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$ZIP"
+          unzip -tq "$ZIP"
+          shasum -a 256 "$ZIP" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ env.ZIP }}
+          archive: false
+          if-no-files-found: error
