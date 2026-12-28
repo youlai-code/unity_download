@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.spec
+UnityDownloader.exe
+/versions.csv
+/versions.json
+/urls.txt
+/unity_versions.csv
