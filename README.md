@@ -1,31 +1,28 @@
-# 编辑器安装包查询工具 · 适用于 Unity 国际版
+**简体中文** | [English](README.en.md) · [下载桌面版](https://github.com/youlai-code/unity_download/releases/latest) · [命令行用法](#命令行用法) · [提交问题](https://github.com/youlai-code/unity_download/issues)
+
+[![Unity 国际版下载地址获取工具，支持 Windows 和 macOS](docs/images/cover.jpg)](https://github.com/youlai-code/unity_download/releases/latest)
+
+# Unity 国际版下载地址获取工具
 
 输入 `2021.3.45f2` 查对应的编辑器安装包，或输入 `2021.3` 对比同一系列的版本。选中一行后，就能复制编辑器和 Android、iOS、WebGL 等构建模块的下载链接，或在浏览器中打开。
 
-本工具由社区独立开发，通过 [Unity Release API](https://docs.unity.com/en-us/oas-release/1.0.0) 查询版本信息。仓库只提供源码和文档，文件由浏览器从下载地址获取。
-
-[下载源码 ZIP](https://github.com/youlai-code/unity_download/archive/refs/heads/main.zip) · [命令行用法](#命令行用法) · [提交问题](https://github.com/youlai-code/unity_download/issues) · [MIT 许可证](LICENSE)
-
-![Windows 上查询 2021.3 系列，选中 2021.3.45f2 后显示编辑器和模块链接](docs/images/unity-downloader.png)
+本工具由社区独立开发，通过 [Unity Release API](https://docs.unity.com/en-us/oas-release/1.0.0) 查询版本信息。浏览器负责下载，项目不托管 Unity 编辑器或模块安装包。
 
 ## 快速开始
 
-建议安装 [Python 3.12](https://www.python.org/downloads/) 或更新版本。查询只用 Python 标准库，桌面界面还需要 Tkinter。无需安装 Unity Hub 即可查链接。
+在 [GitHub Releases](https://github.com/youlai-code/unity_download/releases/latest) 的 **Assets** 中下载适合你电脑的文件。桌面版无需另装 Python 或 Unity Hub。
 
-下载并解压上方的源码 ZIP，或使用 Git 获取项目。
+| 运行工具的电脑 | 下载文件 | 启动方式 |
+| --- | --- | --- |
+| Windows 64 位 | [UnityDownloader.exe](https://github.com/youlai-code/unity_download/releases/latest/download/UnityDownloader.exe) | 双击运行 |
+| Mac（Apple 芯片） | [UnityDownloader-macOS-arm64.zip](https://github.com/youlai-code/unity_download/releases/latest/download/UnityDownloader-macOS-arm64.zip) | 解压后打开 `.app` |
+| Mac（Intel 芯片） | [UnityDownloader-macOS-x86_64.zip](https://github.com/youlai-code/unity_download/releases/latest/download/UnityDownloader-macOS-x86_64.zip) | 解压后打开 `.app` |
 
-```bash
-git clone https://github.com/youlai-code/unity_download.git
-cd unity_download
-```
-
-在包含两个 `.py` 文件的目录中运行下面的命令。Windows 也可以双击 `run_gui.bat`，macOS 和 Linux 可将命令中的 `python` 换为 `python3`。
-
-```bash
-python unity_downloader_gui.py
-```
+当前 Windows 版未进行发布者签名，macOS 版未使用 Apple Developer ID 签名或公证，首次运行时系统可能提示安全警告。
 
 ## 查找项目所需的版本
+
+![Windows 上查询 2021.3 系列，选中 2021.3.45f2 后显示编辑器和模块链接](docs/images/unity-downloader.png)
 
 1. 打开项目里的 `ProjectSettings/ProjectVersion.txt`，复制 `m_EditorVersion` 后面的完整版本号。只想浏览时，可以输入 `2021.3` 这样的系列号。
 2. 选择**运行编辑器的电脑平台**。例如，在 Windows 上开发 Android 游戏，选 `WINDOWS` 并勾选「包含平台模块链接」。
@@ -38,7 +35,22 @@ python unity_downloader_gui.py
 
 ![详情区标注，分别定位修订号、编辑器安装包、Android 模块和 CSV 导出按钮](docs/images/downloads.png)
 
-> 桌面版固定查询 `X86_64`。在 Apple 芯片的 Mac 上查原生安装包，请用下面的 `MAC_OS` 和 `ARM64` 命令。不同版本可用的平台、架构和模块以 API 返回为准。
+> 桌面版固定查询 `X86_64` 编辑器，即使工具本身运行在 Apple 芯片上也是如此。要查找原生 Apple 芯片版编辑器，请用下方的 `MAC_OS` 和 `ARM64` 命令。不同版本可用的平台、架构和模块以 API 返回为准。
+
+## 从源码运行
+
+Linux 用户、命令行用户和开发者可以[下载源码 ZIP](https://github.com/youlai-code/unity_download/archive/refs/heads/main.zip) 并解压，或使用 Git 获取项目。建议使用 [Python 3.12](https://www.python.org/downloads/) 或更新版本。命令行只用标准库，桌面界面还需要 Tkinter。
+
+```bash
+git clone https://github.com/youlai-code/unity_download.git
+cd unity_download
+```
+
+在包含两个 `.py` 文件的目录中运行下面的命令。Windows 也可以双击 `run_gui.bat`，macOS 和 Linux 可将命令中的 `python` 换为 `python3`。
+
+```bash
+python unity_downloader_gui.py
+```
 
 ## 命令行用法
 
